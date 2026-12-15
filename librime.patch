@@ -1606,3 +1606,19 @@ index f80d9b6..5474685 100644
 +
 +ios/%:
 +	RIME_IOS_CROSS_COMPILING=true RIME_CMAKE_FLAGS='$(IOS_CROSS_COMPILE_CMAKE_FLAGS)' make -f xcode.mk $(@:ios/%=%)
+
+diff --git a/src/rime/dict/user_dictionary.cc b/src/rime/dict/user_dictionary.cc
+index 438941d..7b86392 100644
+--- a/src/rime/dict/user_dictionary.cc
++++ b/src/rime/dict/user_dictionary.cc
+@@ -480,7 +480,9 @@ an<DictEntry> UserDictionary::CreateDictEntry(const string& key,
+                                   (double)v.commits / present_tick,
+                                   (double)present_tick,
+                                   v.dee);
+-  e->weight = log(weight > 0 ? weight : DBL_EPSILON) + credibility;
++  // FREQ_PATCH: boost user word by cumulative commit count so that
++  // repeatedly-selected candidates reliably move to the top.
++  e->weight = log(weight > 0 ? weight : DBL_EPSILON) + credibility + (double)v.commits * 3.0;
+   if (full_code) {
+     *full_code = key.substr(0, separator_pos);
+   }
